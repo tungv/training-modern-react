@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition, type ComponentProps } from "react";
+import type { ComponentProps } from "react";
 
 /**
  * A button that takes an `action` instead of an `onClick`.
@@ -23,21 +23,13 @@ export function ActionButton({
   action: () => void | Promise<void>;
   pendingLabel?: string;
 }) {
-  const [pending, startTransition] = useTransition();
+  // TODO(lesson 12): the comment above describes the finished component.
+  // Right now the action just runs: nothing shows that it is pending, and
+  // nothing stops a second press.
+  void pendingLabel;
   return (
-    <button
-      type="button"
-      aria-busy={pending}
-      aria-disabled={pending}
-      onClick={() => {
-        if (pending) return;
-        startTransition(async () => {
-          await action();
-        });
-      }}
-      {...props}
-    >
-      {pending && pendingLabel ? pendingLabel : children}
+    <button type="button" onClick={() => void action()} {...props}>
+      {children}
     </button>
   );
 }

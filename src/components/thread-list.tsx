@@ -55,14 +55,13 @@ export async function ThreadList({ query }: { query: ThreadQuery }) {
               starred={thread.starred}
               subject={thread.subject}
             />
+            {/* TODO(lesson 12): opening a conversation is a step forward. */}
             <Link
               href={
                 query.folder === "drafts"
                   ? `/mail/compose?draft=${thread.id}`
                   : `/mail/${query.folder}/${thread.id}`
               }
-              // Opening a conversation is a step deeper: slide that way.
-              transitionTypes={["nav-forward"]}
               className={`grid min-w-0 grow grid-cols-[minmax(0,1fr)] gap-x-3 px-2 py-1 sm:grid-cols-[11rem_minmax(0,1fr)_auto] ${
                 thread.unread ? "font-semibold" : ""
               }`}

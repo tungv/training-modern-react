@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense, ViewTransition } from "react";
+import { Suspense } from "react";
 import { ThreadList, ThreadListSkeleton } from "@/components/thread-list";
 import { getLabels } from "@/lib/data";
 import { FOLDER_TITLES, isFolder } from "@/lib/types";
-import { DIRECTIONAL } from "@/lib/view-transitions";
 
 type Props = PageProps<"/mail/[folder]">;
 
@@ -18,6 +17,9 @@ function first(value: string | string[] | undefined) {
 }
 
 /**
+ * TODO(lesson 12): opening a conversation and coming back are hard cuts.
+ * Wrap this page's content so it slides in the direction the link declares.
+ *
  * The page itself awaits nothing. `params` and `searchParams` are promises;
  * they are handed, still pending, to two children that each sit in their own
  * <Suspense> boundary. The heading only needs the URL, so it appears almost
@@ -25,24 +27,20 @@ function first(value: string | string[] | undefined) {
  */
 export default function FolderPage({ params, searchParams }: Props) {
   return (
-    // Slides only when a link names a direction (see lib/view-transitions.ts).
-    // In the page, not the layout: layouts persist, so they never enter or exit.
-    <ViewTransition enter={DIRECTIONAL} exit={DIRECTIONAL} default="none">
-      <div>
-        <Suspense
-          fallback={
-            <div className="px-4 py-3" aria-hidden="true">
-              <div className="skeleton h-7 w-40" />
-            </div>
-          }
-        >
-          <FolderHeading params={params} searchParams={searchParams} />
-        </Suspense>
-        <Suspense fallback={<ThreadListSkeleton />}>
-          <FolderThreads params={params} searchParams={searchParams} />
-        </Suspense>
-      </div>
-    </ViewTransition>
+    <>
+      <Suspense
+        fallback={
+          <div className="px-4 py-3" aria-hidden="true">
+            <div className="skeleton h-7 w-40" />
+          </div>
+        }
+      >
+        <FolderHeading params={params} searchParams={searchParams} />
+      </Suspense>
+      <Suspense fallback={<ThreadListSkeleton />}>
+        <FolderThreads params={params} searchParams={searchParams} />
+      </Suspense>
+    </>
   );
 }
 
@@ -60,9 +58,7 @@ async function FolderHeading({ params, searchParams }: Urls) {
   return (
     <div className="flex min-h-13 flex-wrap items-baseline gap-x-3 px-4 py-3">
       <h1 className="text-xl font-semibold">
-        {q
-          ? `Search results for “${q}”`
-          : (label?.name ?? FOLDER_TITLES[folder])}
+        {q ? `Search results for “${q}”` : (label?.name ?? FOLDER_TITLES[folder])}
       </h1>
       {(q || label) && (
         <p className="text-sm text-muted">in {FOLDER_TITLES[folder]}</p>
