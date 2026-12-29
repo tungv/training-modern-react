@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, ViewTransition } from "react";
@@ -19,11 +18,7 @@ import { DIRECTIONAL } from "@/lib/view-transitions";
 
 type Props = PageProps<"/mail/[folder]/[threadId]">;
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { threadId } = await params;
-  const thread = await getThread(threadId);
-  return { title: thread?.subject ?? "Conversation not found" };
-}
+// TODO(lesson 11): the title of this page is the conversation's subject.
 
 /**
  * Two sibling <Suspense> boundaries: the conversation (fast) and "related

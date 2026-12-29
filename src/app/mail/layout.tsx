@@ -12,10 +12,8 @@ import { SITE_NAME } from "@/lib/site";
 import { ApplyPreferences, PreferencesProvider } from "@/state/preferences";
 import { ToastProvider } from "@/state/toasts";
 
-// A private mailbox has no business in a search index.
-export const metadata: Metadata = {
-  robots: { index: false, follow: false },
-};
+// TODO(lesson 11): a private mailbox has no business in a search index.
+export const metadata: Metadata = {};
 
 /**
  * The application shell. Nothing here awaits anything, so the header, the

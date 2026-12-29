@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_NAME } from "@/lib/site";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/" },
-};
+// TODO(lesson 11): this page needs a canonical URL.
+export const metadata: Metadata = {};
 
 const features = [
   {
@@ -21,28 +20,12 @@ const features = [
   },
 ];
 
-// Structured data helps search engines understand what the page describes.
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: SITE_NAME,
-  description: SITE_DESCRIPTION,
-  url: SITE_URL,
-  applicationCategory: "CommunicationApplication",
-  operatingSystem: "Web",
-  offers: { "@type": "Offer", price: "0", priceCurrency: "AUD" },
-};
+// TODO(lesson 11): describe this page to search engines as structured data
+// (JSON-LD, schema.org type SoftwareApplication).
 
 export default function HomePage() {
   return (
     <>
-      <script
-        type="application/ld+json"
-        // "<" is escaped so the JSON can never close the script element.
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-        }}
-      />
       <section className="grid gap-6 py-8">
         <h1 className="max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl">
           Mail that feels instant.

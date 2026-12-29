@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
 import { SITE_NAME } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "How it’s built",
-  description: `A tour of the ${SITE_NAME} codebase: where Server Components fetch data, how forms call Server Actions, and how Suspense streams the interface.`,
-  alternates: { canonical: "/guide" },
-};
+// TODO(lesson 11): give this page its own title, description and canonical URL.
+export const metadata: Metadata = {};
 
 const topics = [
   {

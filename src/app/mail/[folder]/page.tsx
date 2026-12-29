@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense, ViewTransition } from "react";
 import { ThreadList, ThreadListSkeleton } from "@/components/thread-list";
@@ -8,10 +7,8 @@ import { DIRECTIONAL } from "@/lib/view-transitions";
 
 type Props = PageProps<"/mail/[folder]">;
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { folder } = await params;
-  return { title: isFolder(folder) ? FOLDER_TITLES[folder] : "Not found" };
-}
+// TODO(lesson 11): every folder needs its own title ("Inbox", "Sent", …).
+// It depends on the URL, so a static `metadata` export cannot express it.
 
 function first(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
