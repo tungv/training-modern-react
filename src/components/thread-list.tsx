@@ -36,76 +36,19 @@ export async function ThreadList({ query }: { query: ThreadQuery }) {
     // stay mounted across re-renders to receive the result of its own action.
     <SelectionProvider ids={items.map((item) => item.id)}>
       <BulkToolbar folder={query.folder} />
-      {items.length === 0 && (
-        <p className="px-4 py-16 text-center text-muted">
-          {query.q
-            ? `No conversations match “${query.q}”.`
-            : "Nothing here yet."}
-        </p>
-      )}
-      <ul aria-label="Conversations">
-        {items.map((thread) => (
-          <li
-            key={thread.id}
-            className="flex items-center border-b border-border px-2 py-(--row-py) hover:bg-surface-2/60"
-          >
-            <SelectCheckbox id={thread.id} subject={thread.subject} />
-            <StarButton
-              threadId={thread.id}
-              starred={thread.starred}
-              subject={thread.subject}
-            />
-            <Link
-              href={
-                query.folder === "drafts"
-                  ? `/mail/compose?draft=${thread.id}`
-                  : `/mail/${query.folder}/${thread.id}`
-              }
-              // Opening a conversation is a step deeper: slide that way.
-              transitionTypes={["nav-forward"]}
-              className={`grid min-w-0 grow grid-cols-[minmax(0,1fr)] gap-x-3 px-2 py-1 sm:grid-cols-[11rem_minmax(0,1fr)_auto] ${
-                thread.unread ? "font-semibold" : ""
-              }`}
-            >
-              {/* `relative` so the clipped box also contains the sr-only spans. */}
-              <span className="relative truncate">
-                {thread.unread && <span className="sr-only">Unread. </span>}
-                {thread.participants}
-                {thread.messageCount > 1 && (
-                  <span className="font-normal text-muted">
-                    {" "}
-                    <span aria-hidden="true">{thread.messageCount}</span>
-                    <span className="sr-only">
-                      ({thread.messageCount} messages)
-                    </span>
-                  </span>
-                )}
-              </span>
-              <span className="flex min-w-0 items-baseline gap-2">
-                <span className="max-w-full shrink-0 truncate md:max-w-[60%]">{thread.subject}</span>
-                {thread.labelIds.map((id) => (
-                  <span
-                    key={id}
-                    className="hidden shrink-0 rounded bg-surface-2 px-1.5 text-xs font-medium lg:inline"
-                  >
-                    {labelNames.get(id)}
-                  </span>
-                ))}
-                <span className="hidden truncate font-normal text-muted md:inline">
-                  {thread.snippet}
-                </span>
-              </span>
-              <time
-                dateTime={thread.updatedAt}
-                title={formatFullDate(thread.updatedAt)}
-                className="text-sm font-normal tabular-nums text-muted"
-              >
-                {formatListDate(thread.updatedAt, now)}
-              </time>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {/*
+        TODO(lesson 01): describe this part of the UI.
+
+        1. When `items` is empty, say so: "Nothing here yet.", or
+           `No conversations match “${query.q}”.` when the user searched.
+        2. Render one <li> per conversation inside the list below.
+
+        Everything you need is already imported or computed above:
+        `items`, `labelNames`, `now`, <SelectCheckbox>, <StarButton>, <Link>,
+        `formatListDate` and `formatFullDate`. See LESSON.md for what a row
+        must contain.
+      */}
+      <ul aria-label="Conversations"></ul>
       <nav
         aria-label="Pagination"
         className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm"
