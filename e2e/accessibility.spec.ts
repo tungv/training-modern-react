@@ -216,6 +216,8 @@ test.describe("resilient layout", () => {
     for (const path of ["/", "/login", "/mail/inbox", "/mail/inbox/t1", "/mail/compose"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      // Measure the finished page, not the skeletons it streams in behind.
+      await expect(page.getByRole("status", { name: /^Loading/ })).toHaveCount(0);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );

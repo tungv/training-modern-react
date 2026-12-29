@@ -65,7 +65,8 @@ export async function ThreadList({ query }: { query: ThreadQuery }) {
                 thread.unread ? "font-semibold" : ""
               }`}
             >
-              <span className="truncate">
+              {/* `relative` so the clipped box also contains the sr-only spans. */}
+              <span className="relative truncate">
                 {thread.unread && <span className="sr-only">Unread. </span>}
                 {thread.participants}
                 {thread.messageCount > 1 && (
