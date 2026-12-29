@@ -34,6 +34,11 @@ const topics = [
     body: "Starring a conversation updates instantly with useOptimistic and settles to the server’s answer when the action completes.",
   },
   {
+    title: "Transitions and motion",
+    where: "src/components/action-button.tsx, src/lib/view-transitions.ts",
+    body: "A button that takes an action runs it in a Transition and shows its own pending state. The same Transitions drive view transitions: pages slide the way you are travelling, and content rises into the place of its skeleton.",
+  },
+  {
     title: "Caching and invalidation",
     where: "src/lib/data.ts, src/lib/actions/mail.ts",
     body: "Sidebar counts and labels are cached with the use cache directive and tagged. Actions call updateTag so the next render already has fresh numbers.",

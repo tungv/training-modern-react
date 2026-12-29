@@ -108,3 +108,75 @@ body {
     @apply animate-pulse rounded bg-surface-2 motion-reduce:animate-none;
   }
 }
+
+/*
+ * View transitions. React's <ViewTransition> decides *when* these run and
+ * gives each participant a class; the motion itself is plain CSS.
+ * See node_modules/next/dist/docs/app/guides/view-transitions.md
+ */
+::view-transition {
+  /* Clicks during an animation go to the live page instead of being lost. */
+  pointer-events: none;
+}
+
+::view-transition-old(.slide-down) {
+  animation:
+    120ms ease-out both vt-fade reverse,
+    120ms ease-out both vt-rise reverse;
+}
+::view-transition-new(.slide-up) {
+  animation:
+    180ms ease-in 120ms both vt-fade,
+    300ms ease-in both vt-rise;
+}
+
+::view-transition-old(.nav-forward) {
+  --vt-offset: -40px;
+  animation:
+    120ms ease-in both vt-fade reverse,
+    300ms ease-in-out both vt-slide reverse;
+}
+::view-transition-new(.nav-forward) {
+  --vt-offset: 40px;
+  animation:
+    180ms ease-out 120ms both vt-fade,
+    300ms ease-in-out both vt-slide;
+}
+::view-transition-old(.nav-back) {
+  --vt-offset: 40px;
+  animation:
+    120ms ease-in both vt-fade reverse,
+    300ms ease-in-out both vt-slide reverse;
+}
+::view-transition-new(.nav-back) {
+  --vt-offset: -40px;
+  animation:
+    180ms ease-out 120ms both vt-fade,
+    300ms ease-in-out both vt-slide;
+}
+
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-rise {
+  from {
+    transform: translateY(8px);
+  }
+}
+@keyframes vt-slide {
+  from {
+    translate: var(--vt-offset);
+  }
+}
+
+/* Movement across the screen is the commonest trigger for motion sickness. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

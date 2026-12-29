@@ -11,7 +11,7 @@ Vitals and SEO.
 
 ## Start here if you are learning
 
-[LEARN.md](LEARN.md) is the learning path: eleven lessons in four tiers that
+[LEARN.md](LEARN.md) is the learning path: twelve lessons in four tiers that
 follow react.dev and the Next.js docs, each one a `learn/*` branch with a
 piece of this app to put back, then three unguided scenarios.
 
@@ -56,6 +56,8 @@ simulated database delay; `0` turns it off, `3` makes loading states easy to see
 | One form, several submit buttons (`name`/`value`, `formAction`) | `src/components/bulk-toolbar.tsx`, `src/components/compose-form.tsx` |
 | Pending UI with `useFormStatus` | `SubmitButton` in `src/components/form-parts.tsx` |
 | Optimistic UI with `useOptimistic` | `src/components/star-button.tsx` |
+| A component that takes an `action` and owns its pending state (`useTransition`) | `src/components/action-button.tsx`, used by Undo in `src/components/toaster.tsx` |
+| View transitions: directional navigation and Suspense reveals | `src/app/mail/[folder]/[threadId]/page.tsx`, `src/lib/view-transitions.ts`, `src/app/globals.css` |
 | State with a reducer + context | `src/state/selection.tsx`, `src/state/toasts.tsx` |
 | A promise passed through context, unwrapped with `use()` | `src/state/preferences.tsx` |
 | Search and pagination as URL state (GET form, `searchParams`) | `src/components/search-form.tsx`, `src/app/mail/[folder]/page.tsx` |

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import { ArrowLeftIcon } from "@/components/icons";
 import { MarkAsRead } from "@/components/mark-as-read";
 import { ReplyForm } from "@/components/reply-form";
@@ -15,6 +15,7 @@ import {
 } from "@/lib/data";
 import { formatFullDate, formatListDate } from "@/lib/format";
 import { FOLDER_TITLES, isFolder } from "@/lib/types";
+import { DIRECTIONAL } from "@/lib/view-transitions";
 
 type Props = PageProps<"/mail/[folder]/[threadId]">;
 
@@ -29,29 +30,61 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * conversations" (slow on purpose). They load in parallel and each appears as
  * soon as it is ready, so the slow one never holds back the one people came
  * here to read.
+ *
+ * <ViewTransition> adds motion with meaning. The page slides in from the
+ * side the user is travelling towards (the links say which: see
+ * `transitionTypes` on the row link and on "Back to …"), and the
+ * conversation rises into the place its skeleton leaves.
  */
 export default function ThreadPage({ params }: Props) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 p-4 xl:grid-cols-[minmax(0,1fr)_18rem]">
-      <Suspense fallback={<ConversationSkeleton />}>
-        <Conversation params={params} />
-      </Suspense>
-      <aside aria-labelledby="related-heading" className="grid content-start gap-3">
-        <h2 id="related-heading" className="text-sm font-semibold uppercase tracking-wide text-muted">
-          Related conversations
-        </h2>
-        <Suspense fallback={<RelatedSkeleton />}>
-          <Related params={params} />
+    <ViewTransition enter={DIRECTIONAL} exit={DIRECTIONAL} default="none">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 p-4 xl:grid-cols-[minmax(0,1fr)_18rem]">
+        <Suspense
+          fallback={
+            <ViewTransition exit="slide-down" default="none">
+              <ConversationSkeleton />
+            </ViewTransition>
+          }
+        >
+          <ViewTransition enter="slide-up" default="none">
+            <Conversation params={params} />
+          </ViewTransition>
         </Suspense>
-      </aside>
-    </div>
+        <aside
+          aria-labelledby="related-heading"
+          className="grid content-start gap-3"
+        >
+          <h2
+            id="related-heading"
+            className="text-sm font-semibold uppercase tracking-wide text-muted"
+          >
+            Related conversations
+          </h2>
+          <Suspense
+            fallback={
+              <ViewTransition exit="slide-down" default="none">
+                <RelatedSkeleton />
+              </ViewTransition>
+            }
+          >
+            <ViewTransition enter="slide-up" default="none">
+              <Related params={params} />
+            </ViewTransition>
+          </Suspense>
+        </aside>
+      </div>
+    </ViewTransition>
   );
 }
 
 async function Conversation({ params }: Pick<Props, "params">) {
   const { folder, threadId } = await params;
   if (!isFolder(folder)) notFound();
-  const [thread, labels] = await Promise.all([getThread(threadId), getLabels()]);
+  const [thread, labels] = await Promise.all([
+    getThread(threadId),
+    getLabels(),
+  ]);
   if (!thread) notFound();
 
   const intents =
@@ -69,7 +102,11 @@ async function Conversation({ params }: Pick<Props, "params">) {
     <article className="grid min-w-0 content-start gap-4">
       {thread.unread && <MarkAsRead threadId={thread.id} />}
       <div className="flex flex-wrap items-center gap-2">
-        <Link href={`/mail/${folder}`} className="btn">
+        <Link
+          href={`/mail/${folder}`}
+          transitionTypes={["nav-back"]}
+          className="btn"
+        >
           <ArrowLeftIcon />
           Back to {FOLDER_TITLES[folder]}
         </Link>
@@ -104,10 +141,16 @@ async function Conversation({ params }: Pick<Props, "params">) {
             .map((label) => label.name)
             .join(", ") || "none"}
         </summary>
-        <form action={updateLabels} className="flex flex-wrap items-center gap-4 py-3">
+        <form
+          action={updateLabels}
+          className="flex flex-wrap items-center gap-4 py-3"
+        >
           <input type="hidden" name="threadId" value={thread.id} />
           {labels.map((label) => (
-            <label key={label.id} className="flex cursor-pointer items-center gap-2">
+            <label
+              key={label.id}
+              className="flex cursor-pointer items-center gap-2"
+            >
               <input
                 type="checkbox"
                 name="labelIds"
@@ -130,7 +173,10 @@ async function Conversation({ params }: Pick<Props, "params">) {
               <p className="text-sm text-muted">
                 to {message.to.map((person) => person.name).join(", ")}
               </p>
-              <time dateTime={message.sentAt} className="ml-auto text-sm text-muted">
+              <time
+                dateTime={message.sentAt}
+                className="ml-auto text-sm text-muted"
+              >
                 {formatFullDate(message.sentAt)}
               </time>
             </header>
@@ -155,7 +201,11 @@ async function Related({ params }: Pick<Props, "params">) {
     getRequestTime(),
   ]);
   if (related.length === 0) {
-    return <p className="text-sm text-muted">No other conversations with these people.</p>;
+    return (
+      <p className="text-sm text-muted">
+        No other conversations with these people.
+      </p>
+    );
   }
   return (
     <ul className="grid gap-2">
@@ -165,7 +215,9 @@ async function Related({ params }: Pick<Props, "params">) {
             href={`/mail/all/${thread.id}`}
             className="card block px-3 py-2 hover:bg-surface-2"
           >
-            <span className="block truncate text-sm font-medium">{thread.subject}</span>
+            <span className="block truncate text-sm font-medium">
+              {thread.subject}
+            </span>
             <span className="block text-xs text-muted">
               {thread.participants} · {formatListDate(thread.updatedAt, now)}
             </span>
@@ -178,7 +230,11 @@ async function Related({ params }: Pick<Props, "params">) {
 
 function ConversationSkeleton() {
   return (
-    <div role="status" aria-label="Loading conversation" className="grid content-start gap-4">
+    <div
+      role="status"
+      aria-label="Loading conversation"
+      className="grid content-start gap-4"
+    >
       <div className="skeleton h-10 w-72" />
       <div className="skeleton h-8 w-2/3" />
       <div className="skeleton h-10" />
@@ -190,7 +246,11 @@ function ConversationSkeleton() {
 
 function RelatedSkeleton() {
   return (
-    <div role="status" aria-label="Loading related conversations" className="grid gap-2">
+    <div
+      role="status"
+      aria-label="Loading related conversations"
+      className="grid gap-2"
+    >
       {Array.from({ length: 4 }, (_, index) => (
         <div key={index} className="skeleton h-14" />
       ))}

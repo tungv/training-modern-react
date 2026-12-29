@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { undoMove } from "@/lib/actions/mail";
 import { useToastApi, useToasts, type Toast } from "@/state/toasts";
+import { ActionButton } from "./action-button";
 import { CloseIcon } from "./icons";
 
 const VISIBLE_FOR_MS = 8000;
@@ -30,19 +31,18 @@ function ToastItem({ toast }: { toast: Toast }) {
     >
       <span className="grow">{toast.message}</span>
       {toast.undoIds && toast.undoIds.length > 0 && (
-        <form
-          action={async (formData) => {
+        <ActionButton
+          action={async () => {
+            const formData = new FormData();
+            for (const id of toast.undoIds ?? []) formData.append("ids", id);
             await undoMove(formData);
             dismiss(toast.id);
           }}
+          pendingLabel="Undoing…"
+          className="cursor-pointer font-semibold text-accent underline underline-offset-2 aria-disabled:cursor-progress aria-disabled:opacity-70"
         >
-          {toast.undoIds.map((id) => (
-            <input key={id} type="hidden" name="ids" value={id} />
-          ))}
-          <button className="cursor-pointer font-semibold text-accent underline underline-offset-2">
-            Undo
-          </button>
-        </form>
+          Undo
+        </ActionButton>
       )}
       <button
         type="button"
