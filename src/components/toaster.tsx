@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { undoMove } from "@/lib/actions/mail";
 import { useToastApi, useToasts, type Toast } from "@/state/toasts";
 import { ActionButton } from "./action-button";
@@ -10,7 +10,10 @@ const VISIBLE_FOR_MS = 8000;
 
 function ToastItem({ toast }: { toast: Toast }) {
   const { dismiss } = useToastApi();
-  const [paused, setPaused] = useState(false);
+  // TODO(lesson 02): a notification must wait while the pointer or the
+  // keyboard focus is on it. Make `paused` real state and update it from
+  // events on the <li>. Then make the "Dismiss notification" button work.
+  const paused = false;
 
   // Auto-dismiss, but never while the pointer or keyboard focus is on it.
   useEffect(() => {
@@ -21,10 +24,6 @@ function ToastItem({ toast }: { toast: Toast }) {
 
   return (
     <li
-      onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
       className={`card flex items-center gap-3 px-4 py-2.5 text-sm shadow-lg ${
         toast.tone === "error" ? "border-danger" : ""
       }`}
@@ -46,7 +45,6 @@ function ToastItem({ toast }: { toast: Toast }) {
       )}
       <button
         type="button"
-        onClick={() => dismiss(toast.id)}
         aria-label="Dismiss notification"
         className="-mr-2 grid size-8 cursor-pointer place-items-center rounded-full text-muted hover:bg-surface-2"
       >
