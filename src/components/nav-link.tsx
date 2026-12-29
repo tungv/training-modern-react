@@ -1,0 +1,47 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+import type { ReactNode } from "react";
+
+// `relative` keeps the visually hidden count text (position: absolute) inside
+// the link, so it scrolls with the nav on small screens instead of widening
+// the page.
+export const navLinkClass =
+  "relative flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium text-text hover:bg-surface-2 aria-[current=page]:bg-accent-soft aria-[current=page]:font-semibold";
+
+/**
+ * A link that marks itself as the current page.
+ *
+ * `usePathname()` cannot be known while the static shell of a dynamic route
+ * is prerendered, so every <ActiveNavLink> must sit inside <Suspense>;
+ * <NavLink> in folder-nav.tsx provides that boundary with a plain link as
+ * the fallback.
+ */
+export function ActiveNavLink({
+  href,
+  label,
+  children,
+}: {
+  href: string;
+  /** When set, the link is current if ?label= matches instead of the path. */
+  label?: string;
+  children: ReactNode;
+}) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const activeLabel = searchParams.get("label");
+  const isCurrent = label
+    ? activeLabel === label
+    : !activeLabel && (pathname === href || pathname.startsWith(`${href}/`));
+
+  return (
+    <Link
+      href={href}
+      aria-current={isCurrent ? "page" : undefined}
+      className={navLinkClass}
+    >
+      {children}
+    </Link>
+  );
+}

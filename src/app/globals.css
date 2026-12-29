@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Components only use these semantic colours (bg-surface,
+ * text-muted, ...), so light and dark themes are defined once, here, and every
+ * pairing below is checked for WCAG AA contrast by the accessibility tests.
+ */
+:root {
+  color-scheme: light;
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-2: #e2e8f0;
+  --text: #0f172a;
+  --muted: #475569;
+  --border: #cbd5e1;
+  --border-strong: #64748b;
+  --accent: #4338ca;
+  --accent-fg: #ffffff;
+  --accent-soft: #e0e7ff;
+  --danger: #b91c1c;
+  --row-py: 0.625rem;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b1120;
+  --surface: #111a2e;
+  --surface-2: #1e293b;
+  --text: #e2e8f0;
+  --muted: #a3b1c6;
+  --border: #334155;
+  --border-strong: #94a3b8;
+  --accent: #a5b4fc;
+  --accent-fg: #0b1120;
+  --accent-soft: #25305a;
+  --danger: #fca5a5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0b1120;
+    --surface: #111a2e;
+    --surface-2: #1e293b;
+    --text: #e2e8f0;
+    --muted: #a3b1c6;
+    --border: #334155;
+    --border-strong: #94a3b8;
+    --accent: #a5b4fc;
+    --accent-fg: #0b1120;
+    --accent-soft: #25305a;
+    --danger: #fca5a5;
+  }
+}
+
+[data-density="compact"] {
+  --row-py: 0.25rem;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* One visible focus style for every interactive element. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-border-strong bg-surface px-3.5 text-sm font-medium text-text hover:bg-surface-2;
+  }
+  .btn-primary {
+    @apply border-accent bg-accent text-accent-fg hover:bg-accent hover:opacity-90;
+  }
+  .btn[aria-disabled="true"],
+  .btn:disabled {
+    @apply cursor-progress opacity-70;
+  }
+  .field {
+    @apply block min-h-10 w-full rounded-lg border border-border-strong bg-surface px-3 py-2 text-base text-text;
+  }
+  .field[aria-invalid="true"] {
+    @apply border-2 border-danger;
+  }
+  .card {
+    @apply rounded-xl border border-border bg-surface;
+  }
+  .skeleton {
+    @apply animate-pulse rounded bg-surface-2 motion-reduce:animate-none;
+  }
+}
