@@ -190,6 +190,27 @@ test.describe("organising mail", () => {
     await expect(page.getByText("20 selected")).toHaveCount(0);
   });
 
+  test("selects a range with shift-click and forgets rows that leave the list", async ({ page }) => {
+    const selectAll = page.getByRole("checkbox", { name: "Select all conversations on this page" });
+    const rows = page.getByRole("checkbox", { name: /^Select conversation:/ });
+    await rows.nth(1).click();
+    await rows.nth(4).click({ modifiers: ["Shift"] });
+    await expect(page.getByText("4 selected")).toBeVisible();
+    // Some, but not all: the "select all" box shows the mixed state.
+    expect(await selectAll.evaluate((box: HTMLInputElement) => box.indeterminate)).toBe(true);
+
+    await page.getByRole("button", { name: "Archive" }).click();
+    await expect(page.getByRole("region", { name: "Notifications" })).toContainText("4 conversations archived.");
+    await expect(page.getByText(/\d+ selected/)).toHaveCount(0);
+    expect(await selectAll.evaluate((box: HTMLInputElement) => box.indeterminate)).toBe(false);
+
+    // The page refills from the next one; the archived rows are not counted.
+    await selectAll.check();
+    await expect(page.getByText("20 selected")).toBeVisible();
+    await selectAll.uncheck();
+    await expect(page.getByText(/\d+ selected/)).toHaveCount(0);
+  });
+
   test("stars a conversation optimistically", async ({ page }) => {
     const star = page.getByRole("button", { name: `Star conversation: ${seed.lunch}` });
     await expect(star).toHaveAttribute("aria-pressed", "false");

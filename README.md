@@ -110,3 +110,18 @@ git switch -c scenario/my-exercise complete
 ```
 
 When `complete` improves, rebase the scenario branches onto it.
+
+### Scenarios so far
+
+Each branch has a `SCENARIO.md` with the brief, the rules and some hints.
+
+| Branch | Type | What the learner meets |
+| --- | --- | --- |
+| `scenario/bug-stale-unread-count` | Planted bug | Cached data, `updateTag` versus `refresh`, read-your-own-writes |
+| `scenario/gap-selection-state` | Removed module | `useReducer` with context, deriving state during render, native form inputs |
+| `scenario/feature-unread-filter` | Feature request | URL state through `searchParams`, Server Components, Suspense, accessible filters |
+
+```bash
+git switch scenario/bug-stale-unread-count
+cat SCENARIO.md
+```
