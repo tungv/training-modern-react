@@ -26,54 +26,42 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * Two sibling <Suspense> boundaries: the conversation (fast) and "related
- * conversations" (slow on purpose). They load in parallel and each appears as
- * soon as it is ready, so the slow one never holds back the one people came
- * here to read.
+ * TODO(lesson 06): this page has one <Suspense> boundary around everything.
+ * "Related conversations" is slow on purpose, and right now the conversation
+ * people came here to read waits for it. Make each region appear as soon as
+ * its own data is ready, without the page jumping when the second one lands.
  *
- * <ViewTransition> adds motion with meaning. The page slides in from the
- * side the user is travelling towards (the links say which: see
- * `transitionTypes` on the row link and on "Back to …"), and the
- * conversation rises into the place its skeleton leaves.
+ * (The <ViewTransition> wrappers only add motion; lesson 12 covers them.
+ * Keep the ones around the skeleton and the conversation as they are.)
  */
 export default function ThreadPage({ params }: Props) {
   return (
     <ViewTransition enter={DIRECTIONAL} exit={DIRECTIONAL} default="none">
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 p-4 xl:grid-cols-[minmax(0,1fr)_18rem]">
-        <Suspense
-          fallback={
-            <ViewTransition exit="slide-down" default="none">
-              <ConversationSkeleton />
-            </ViewTransition>
-          }
-        >
-          <ViewTransition enter="slide-up" default="none">
-            <Conversation params={params} />
+      <Suspense
+        fallback={
+          <ViewTransition exit="slide-down" default="none">
+            <ConversationSkeleton />
           </ViewTransition>
-        </Suspense>
-        <aside
-          aria-labelledby="related-heading"
-          className="grid content-start gap-3"
-        >
-          <h2
-            id="related-heading"
-            className="text-sm font-semibold uppercase tracking-wide text-muted"
-          >
-            Related conversations
-          </h2>
-          <Suspense
-            fallback={
-              <ViewTransition exit="slide-down" default="none">
-                <RelatedSkeleton />
-              </ViewTransition>
-            }
-          >
-            <ViewTransition enter="slide-up" default="none">
+        }
+      >
+        <ViewTransition enter="slide-up" default="none">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 p-4 xl:grid-cols-[minmax(0,1fr)_18rem]">
+            <Conversation params={params} />
+            <aside
+              aria-labelledby="related-heading"
+              className="grid content-start gap-3"
+            >
+              <h2
+                id="related-heading"
+                className="text-sm font-semibold uppercase tracking-wide text-muted"
+              >
+                Related conversations
+              </h2>
               <Related params={params} />
-            </ViewTransition>
-          </Suspense>
-        </aside>
-      </div>
+            </aside>
+          </div>
+        </ViewTransition>
+      </Suspense>
     </ViewTransition>
   );
 }
@@ -240,20 +228,6 @@ function ConversationSkeleton() {
       <div className="skeleton h-10" />
       <div className="skeleton h-44" />
       <div className="skeleton h-44" />
-    </div>
-  );
-}
-
-function RelatedSkeleton() {
-  return (
-    <div
-      role="status"
-      aria-label="Loading related conversations"
-      className="grid gap-2"
-    >
-      {Array.from({ length: 4 }, (_, index) => (
-        <div key={index} className="skeleton h-14" />
-      ))}
     </div>
   );
 }
