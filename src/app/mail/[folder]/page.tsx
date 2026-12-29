@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense, ViewTransition } from "react";
 import { ThreadList, ThreadListSkeleton } from "@/components/thread-list";
 import { getLabels } from "@/lib/data";
@@ -50,7 +49,8 @@ type Urls = Pick<Props, "params" | "searchParams">;
 
 async function FolderHeading({ params, searchParams }: Urls) {
   const [{ folder }, query] = await Promise.all([params, searchParams]);
-  if (!isFolder(folder)) notFound();
+  // TODO(lesson 10): an unknown address is not a crash.
+  if (!isFolder(folder)) throw new Error(`Unknown folder: ${folder}`);
   const q = first(query.q)?.trim();
   const labelId = first(query.label);
   const label = labelId
@@ -73,7 +73,8 @@ async function FolderHeading({ params, searchParams }: Urls) {
 
 async function FolderThreads({ params, searchParams }: Urls) {
   const [{ folder }, query] = await Promise.all([params, searchParams]);
-  if (!isFolder(folder)) notFound();
+  // TODO(lesson 10): an unknown address is not a crash.
+  if (!isFolder(folder)) throw new Error(`Unknown folder: ${folder}`);
   return (
     <ThreadList
       query={{

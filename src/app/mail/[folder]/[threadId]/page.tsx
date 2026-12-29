@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { Suspense, ViewTransition } from "react";
 import { ArrowLeftIcon } from "@/components/icons";
 import { MarkAsRead } from "@/components/mark-as-read";
@@ -80,12 +79,13 @@ export default function ThreadPage({ params }: Props) {
 
 async function Conversation({ params }: Pick<Props, "params">) {
   const { folder, threadId } = await params;
-  if (!isFolder(folder)) notFound();
+  // TODO(lesson 10): an unknown address is not a crash.
+  if (!isFolder(folder)) throw new Error(`Unknown folder: ${folder}`);
   const [thread, labels] = await Promise.all([
     getThread(threadId),
     getLabels(),
   ]);
-  if (!thread) notFound();
+  if (!thread) throw new Error(`No conversation with id ${threadId}`);
 
   const intents =
     thread.location === "trash"
