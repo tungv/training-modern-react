@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { useSelection } from "@/state/selection";
 
 const boxClass = "size-4 cursor-pointer accent-(--accent)";
@@ -31,20 +30,18 @@ export function SelectCheckbox({ id, subject }: { id: string; subject: string })
 
 export function SelectAllCheckbox() {
   const { ids, selected, dispatch } = useSelection();
-  const ref = useRef<HTMLInputElement>(null);
   const all = ids.length > 0 && selected.size === ids.length;
   const some = selected.size > 0 && !all;
 
-  // `indeterminate` exists only as a DOM property, not an HTML attribute.
-  useEffect(() => {
-    if (ref.current) ref.current.indeterminate = some;
-  }, [some]);
+  // TODO(lesson 04): when `some` is true the box must show the "mixed" state.
+  // `indeterminate` exists only as a DOM property, not an HTML attribute, so
+  // JSX cannot set it for you.
+  void some;
 
   return (
     <label className="grid size-10 shrink-0 cursor-pointer place-items-center">
       <span className="sr-only">Select all conversations on this page</span>
       <input
-        ref={ref}
         type="checkbox"
         checked={all}
         onChange={() => dispatch(all ? { type: "clear" } : { type: "all", ids })}

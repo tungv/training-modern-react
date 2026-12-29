@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, use, useEffect, type ReactNode } from "react";
+import { createContext, use, type ReactNode } from "react";
 import type { Preferences } from "@/lib/types";
 
 /**
@@ -39,12 +39,11 @@ export function usePreferences() {
  * first paint.)
  */
 export function ApplyPreferences() {
+  // TODO(lesson 04): <html> lives outside anything this component renders.
+  // Synchronise it: theme "system" means no data-theme attribute at all;
+  // "light" and "dark" set it; data-density is always set.
   const { theme, density } = usePreferences();
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === "system") root.removeAttribute("data-theme");
-    else root.setAttribute("data-theme", theme);
-    root.setAttribute("data-density", density);
-  }, [theme, density]);
+  void theme;
+  void density;
   return null;
 }
