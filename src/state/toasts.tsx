@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  use,
-  useCallback,
-  useMemo,
-  useReducer,
-  type ReactNode,
-} from "react";
+import { createContext, use, type ReactNode } from "react";
 
 /**
  * Transient notifications ("3 conversations archived. Undo").
@@ -29,13 +22,14 @@ type ToastAction =
 
 const MAX_VISIBLE = 3;
 
+// TODO(lesson 03): this module is a shell. The types and the hooks' names are
+// the contract the rest of the app relies on; the logic is yours to write.
+
 export function toastReducer(state: Toast[], action: ToastAction): Toast[] {
-  switch (action.type) {
-    case "add":
-      return [...state, action.toast].slice(-MAX_VISIBLE);
-    case "dismiss":
-      return state.filter((toast) => toast.id !== action.id);
-  }
+  // TODO: "add" appends a toast and keeps only the newest MAX_VISIBLE;
+  // "dismiss" removes the toast with that id.
+  void action;
+  return state;
 }
 
 type ToastApi = {
@@ -46,25 +40,16 @@ type ToastApi = {
 const ToastStateContext = createContext<Toast[]>([]);
 const ToastApiContext = createContext<ToastApi | null>(null);
 
-let nextId = 1;
+const NOT_IMPLEMENTED: ToastApi = { notify: () => {}, dismiss: () => {} };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toasts, dispatch] = useReducer(toastReducer, []);
-
-  const notify = useCallback<ToastApi["notify"]>((toast) => {
-    dispatch({
-      type: "add",
-      toast: { tone: "info", ...toast, id: nextId++ },
-    });
-  }, []);
-  const dismiss = useCallback((id: number) => {
-    dispatch({ type: "dismiss", id });
-  }, []);
-  const api = useMemo(() => ({ notify, dismiss }), [notify, dismiss]);
-
+  // TODO: hold the toasts in a reducer, and provide the list and the API
+  // (`notify`, `dismiss`) through the two contexts above. `notify` gives each
+  // toast a unique id and defaults `tone` to "info". The API object must keep
+  // its identity between renders: see LESSON.md for why that matters here.
   return (
-    <ToastApiContext value={api}>
-      <ToastStateContext value={toasts}>{children}</ToastStateContext>
+    <ToastApiContext value={NOT_IMPLEMENTED}>
+      <ToastStateContext value={[]}>{children}</ToastStateContext>
     </ToastApiContext>
   );
 }
