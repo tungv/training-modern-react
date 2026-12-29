@@ -9,6 +9,12 @@ Components, forms are native and call Server Actions, slow parts stream in
 behind Suspense, and a Playwright suite guards behaviour, accessibility, Web
 Vitals and SEO.
 
+## Start here if you are learning
+
+[LEARN.md](LEARN.md) is the learning path: eleven lessons in four tiers that
+follow react.dev and the Next.js docs, each one a `learn/*` branch with a
+piece of this app to put back, then three unguided scenarios.
+
 ## Run it
 
 Requires Node.js 22.13 or newer (the app uses the built-in `node:sqlite`).
