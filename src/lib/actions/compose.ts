@@ -1,5 +1,7 @@
 "use server";
 
+/* eslint-disable @typescript-eslint/no-unused-vars -- TODO(lesson 07): remove this line when the actions are written */
+
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { countsTag, requireUser } from "../data";
@@ -25,59 +27,32 @@ function invalidRecipients(to: string) {
     .filter((email) => email && !EMAIL.test(email));
 }
 
+/*
+ * TODO(lesson 07): write the two Server Actions behind the compose form.
+ * The imports and helpers above are what the finished actions use.
+ * LESSON.md lists the validation rules and what must happen on success.
+ */
+
 export async function sendMessage(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const user = await requireUser();
-  const { draftId, ...values } = read(formData);
-
-  const fieldErrors: Record<string, string> = {};
-  const invalid = invalidRecipients(values.to);
-  if (!values.to) fieldErrors.to = "Add at least one recipient.";
-  else if (invalid.length > 0) {
-    fieldErrors.to = `"${invalid[0]}" is not a valid email address.`;
-  }
-  if (!values.subject) fieldErrors.subject = "Add a subject.";
-  else if (values.subject.length > 150) {
-    fieldErrors.subject = "Keep the subject under 150 characters.";
-  }
-  if (!values.body) fieldErrors.body = "Write a message.";
-
-  if (Object.keys(fieldErrors).length > 0) {
-    return {
-      status: "error",
-      message: "Your message was not sent. Fix the errors below.",
-      fieldErrors,
-      values,
-      nonce: Date.now(),
-    };
-  }
-
-  await saveThread(user.id, values, "sent", draftId || undefined);
-  updateTag(countsTag(user.id));
-  await setFlash("Message sent.");
-  redirect("/mail/sent");
+  void formData;
+  return {
+    status: "error",
+    message: "Sending is not implemented yet.",
+    nonce: Date.now(),
+  };
 }
 
 export async function saveDraft(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const user = await requireUser();
-  const { draftId, ...values } = read(formData);
-
-  if (!values.to && !values.subject && !values.body) {
-    return {
-      status: "error",
-      message: "There is nothing to save yet.",
-      values,
-      nonce: Date.now(),
-    };
-  }
-
-  await saveThread(user.id, values, "drafts", draftId || undefined);
-  updateTag(countsTag(user.id));
-  await setFlash("Draft saved.");
-  redirect("/mail/drafts");
+  void formData;
+  return {
+    status: "error",
+    message: "Saving drafts is not implemented yet.",
+    nonce: Date.now(),
+  };
 }
