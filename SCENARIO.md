@@ -18,7 +18,7 @@ The app still builds and runs. Ticking a checkbox does nothing.
 
 ## Your job
 
-Rebuild the module. **Change only `src/state/selection.tsx`.** Seven tests
+Rebuild the module. **Change only `src/state/selection.tsx`.** Eight tests
 fail on this branch and must pass again:
 
 - organising mail › archives several conversations at once and undoes it
