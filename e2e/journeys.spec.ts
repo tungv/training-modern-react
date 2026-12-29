@@ -178,6 +178,25 @@ test.describe("organising mail", () => {
     await expect(notifications).not.toContainText("archived");
   });
 
+  test("a notification can be dismissed, and waits while it has keyboard focus", async ({ page }) => {
+    await page.getByRole("checkbox", { name: `Select conversation: ${seed.lunch}` }).check();
+    await page.getByRole("button", { name: "Archive" }).click();
+    const notifications = page.getByRole("region", { name: "Notifications" });
+    await expect(notifications).toContainText("1 conversation archived.");
+
+    // Notifications leave on their own after 8 seconds, unless someone is
+    // on them: time to read is not something to take away (WCAG 2.2.1).
+    const dismiss = notifications.getByRole("button", { name: "Dismiss notification" });
+    await dismiss.focus();
+    await page.waitForTimeout(9000);
+    await expect(notifications).toContainText("1 conversation archived.");
+
+    await dismiss.press("Enter");
+    await expect(notifications).not.toContainText("archived");
+    // The live region itself stays: it must exist before it has anything to say.
+    await expect(notifications.getByRole("list")).toBeAttached();
+  });
+
   test("selects a whole page and reports an empty selection", async ({ page }) => {
     await page.getByRole("button", { name: "Mark as read" }).click();
     await expect(page.getByRole("region", { name: "Notifications" })).toContainText("Select at least one conversation first.");
@@ -214,8 +233,17 @@ test.describe("organising mail", () => {
   test("stars a conversation optimistically", async ({ page }) => {
     const star = page.getByRole("button", { name: `Star conversation: ${seed.lunch}` });
     await expect(star).toHaveAttribute("aria-pressed", "false");
+
+    // Hold the Server Action's request back: the star must not wait for it.
+    await page.route("**/mail/inbox", async (route) => {
+      if (route.request().method() === "POST") {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+      }
+      await route.continue();
+    });
     await star.click();
-    await expect(star).toHaveAttribute("aria-pressed", "true");
+    await expect(star).toHaveAttribute("aria-pressed", "true", { timeout: 1000 });
+    await page.unroute("**/mail/inbox");
     await expect(page.getByRole("link", { name: `Starred ${seed.starred + 1} starred` })).toBeVisible();
 
     await page.getByRole("link", { name: /^Starred/ }).click();
