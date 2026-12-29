@@ -8,12 +8,11 @@ import { SelectCheckbox } from "./select-checkbox";
 import { StarButton } from "./star-button";
 
 function pageHref(query: ThreadQuery, page: number) {
-  const params = new URLSearchParams();
-  if (query.q) params.set("q", query.q);
-  if (query.label) params.set("label", query.label);
-  if (page > 1) params.set("page", String(page));
-  const search = params.toString();
-  return `/mail/${query.folder}${search ? `?${search}` : ""}`;
+  // TODO(lesson 05): the URL is this list's state. A link to another page
+  // must keep the search (?q=) and the label filter (?label=), and say which
+  // page it leads to (?page=, left out for page 1).
+  void page;
+  return `/mail/${query.folder}`;
 }
 
 /**

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 
 // `relative` keeps the visually hidden count text (position: absolute) inside
@@ -28,12 +27,12 @@ export function ActiveNavLink({
   label?: string;
   children: ReactNode;
 }) {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const activeLabel = searchParams.get("label");
-  const isCurrent = label
-    ? activeLabel === label
-    : !activeLabel && (pathname === href || pathname.startsWith(`${href}/`));
+  // TODO(lesson 05): work out from the URL whether this link is the current
+  // page. A folder link is current on its own path and on everything below
+  // it (/mail/inbox and /mail/inbox/<id>), unless a label filter is active.
+  // A label link is current when ?label= holds its id.
+  void label;
+  const isCurrent = false;
 
   return (
     <Link
