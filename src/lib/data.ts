@@ -59,7 +59,8 @@ async function cachedFolderCounts(userId: string) {
 
 async function cachedLabels(userId: string) {
   "use cache";
-  cacheTag(labelsTag(userId));
+  // TODO(lesson 09): this result is cached for hours, and nothing can tell
+  // the cache that a label was added or deleted.
   cacheLife("hours");
   return findLabels(userId);
 }

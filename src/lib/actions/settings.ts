@@ -1,8 +1,7 @@
 "use server";
 
-import { updateTag } from "next/cache";
 import { cookies } from "next/headers";
-import { labelsTag, requireUser } from "../data";
+import { requireUser } from "../data";
 import { addLabel, removeLabel } from "../db";
 import {
   PREFS_COOKIE,
@@ -55,7 +54,7 @@ export async function createLabel(
     };
   }
 
-  updateTag(labelsTag(user.id));
+  // TODO(lesson 09): the sidebar and this page still show the old labels.
   return {
     status: "success",
     message: `Label "${name}" created.`,
@@ -66,5 +65,5 @@ export async function createLabel(
 export async function deleteLabel(formData: FormData) {
   const user = await requireUser();
   await removeLabel(user.id, String(formData.get("labelId")));
-  updateTag(labelsTag(user.id));
+  // TODO(lesson 09): same here.
 }
