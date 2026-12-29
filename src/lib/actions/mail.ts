@@ -83,9 +83,7 @@ export async function bulkAction(
     return { status: "error", message: "Unknown action.", nonce: Date.now() };
   }
 
-  // The sidebar counts are cached; expire them so this response already
-  // carries the new numbers (read-your-own-writes).
-  updateTag(countsTag(user.id));
+  refresh();
   return {
     status: "success",
     message: `${plural(result.changed.length)} ${result.verb}.`,
@@ -98,7 +96,7 @@ export async function bulkAction(
 export async function undoMove(formData: FormData) {
   const user = await requireUser();
   await restoreThreads(user.id, formData.getAll("ids").map(String));
-  updateTag(countsTag(user.id));
+  refresh();
 }
 
 export async function toggleStar(formData: FormData) {
@@ -115,7 +113,7 @@ export async function toggleStar(formData: FormData) {
 export async function markRead(threadId: string) {
   const user = await requireUser();
   await setUnread(user.id, [threadId], false);
-  updateTag(countsTag(user.id));
+  refresh();
 }
 
 /** Buttons on the conversation page. Leaves the page, so it redirects. */
