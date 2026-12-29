@@ -4,8 +4,6 @@ import {
   createContext,
   use,
   useId,
-  useMemo,
-  useReducer,
   type Dispatch,
   type ReactNode,
 } from "react";
@@ -13,10 +11,11 @@ import {
 /**
  * Which conversations are ticked in the list.
  *
- * This is UI state, so it lives in a reducer on the client. The data itself
- * still travels the native way: each checkbox is a real <input name="ids">
- * attached to the toolbar's <form>, so a Server Action receives the selection
- * as FormData even before (or without) JavaScript.
+ * This is UI state, so it lives on the client. The data itself still travels
+ * the native way: each checkbox is a real <input name="ids"> attached to the
+ * toolbar's <form>, so a Server Action receives the selection as FormData.
+ *
+ * TODO(scenario): this module has been hollowed out. See SCENARIO.md.
  */
 
 type State = { selected: ReadonlySet<string>; anchor: string | null };
@@ -28,43 +27,24 @@ export type SelectionAction =
   | { type: "clear" };
 
 export function selectionReducer(state: State, action: SelectionAction): State {
-  switch (action.type) {
-    case "toggle": {
-      const selected = new Set(state.selected);
-      if (!selected.delete(action.id)) selected.add(action.id);
-      return { selected, anchor: action.id };
-    }
-    case "range": {
-      // Shift-click: select everything between the last click and this one.
-      const from = action.order.indexOf(state.anchor ?? action.id);
-      const to = action.order.indexOf(action.id);
-      const selected = new Set(state.selected);
-      for (const id of action.order.slice(
-        Math.min(from, to),
-        Math.max(from, to) + 1,
-      )) {
-        selected.add(id);
-      }
-      return { selected, anchor: action.id };
-    }
-    case "all":
-      return { selected: new Set(action.ids), anchor: null };
-    case "clear":
-      return { selected: new Set(), anchor: null };
-  }
+  // TODO(scenario): handle every action type.
+  void action;
+  return state;
 }
 
 type Selection = {
   /** Id of the toolbar <form>; checkboxes point at it with `form={formId}`. */
   formId: string;
+  /** Ids of the conversations on screen, in display order. */
   ids: readonly string[];
+  /** The ticked conversations. Never contains an id that is not on screen. */
   selected: ReadonlySet<string>;
   dispatch: Dispatch<SelectionAction>;
 };
 
 const SelectionContext = createContext<Selection | null>(null);
 
-const EMPTY: State = { selected: new Set(), anchor: null };
+const NOTHING: ReadonlySet<string> = new Set();
 
 export function SelectionProvider({
   ids,
@@ -73,16 +53,14 @@ export function SelectionProvider({
   ids: readonly string[];
   children: ReactNode;
 }) {
-  const [state, dispatch] = useReducer(selectionReducer, EMPTY);
   const formId = useId();
-  // Rows can disappear after an action (archived, deleted...). Deriving the
-  // visible selection during render means stale ids never need "syncing".
-  const idsKey = ids.join();
-  const value = useMemo(() => {
-    const visible = idsKey.split(",");
-    const selected = new Set(visible.filter((id) => state.selected.has(id)));
-    return { formId, ids: visible, selected, dispatch };
-  }, [formId, idsKey, state.selected]);
+  // TODO(scenario): hold the selection in state and provide the real thing.
+  const value: Selection = {
+    formId,
+    ids,
+    selected: NOTHING,
+    dispatch: () => {},
+  };
   return <SelectionContext value={value}>{children}</SelectionContext>;
 }
 
