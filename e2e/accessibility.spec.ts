@@ -247,8 +247,11 @@ test.describe("resilient layout", () => {
   test("skeleton animations stop when the user prefers reduced motion", async ({ page, mailbox }) => {
     void mailbox;
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/mail/inbox", { waitUntil: "commit" });
+    // "Related conversations" is slow on purpose, so a skeleton stays on
+    // screen long enough to be inspected.
+    await page.getByRole("link", { name: seed.lunch }).click();
     const animation = await page
+      .getByRole("status")
       .locator(".skeleton")
       .first()
       .evaluate((element) => getComputedStyle(element).animationName);
