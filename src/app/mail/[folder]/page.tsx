@@ -80,6 +80,7 @@ async function FolderThreads({ params, searchParams }: Urls) {
         folder,
         q: first(query.q)?.trim() || undefined,
         label: first(query.label) || undefined,
+        unread: first(query.unread) === "1",
         page: Number(first(query.page)) || 1,
       }}
     />

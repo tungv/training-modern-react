@@ -347,6 +347,7 @@ export type ThreadQuery = {
   folder: Folder;
   q?: string;
   label?: string;
+  unread?: boolean;
   page?: number;
 };
 
@@ -359,7 +360,7 @@ export type ThreadPage = {
 
 export async function queryThreads(
   userId: string,
-  { folder, q, label, page = 1 }: ThreadQuery,
+  { folder, q, label, unread, page = 1 }: ThreadQuery,
 ): Promise<ThreadPage> {
   await wait(450);
   const me = owner(userId);
@@ -373,6 +374,7 @@ export async function queryThreads(
       WHERE tl.user_id = t.user_id AND tl.thread_id = t.id AND tl.label_id = ?)`);
     params.push(label);
   }
+  if (unread) conditions.push("t.unread = 1");
   const needle = q?.trim().toLowerCase();
   if (needle) {
     // instr() instead of LIKE, so "%" and "_" in a search are literal.

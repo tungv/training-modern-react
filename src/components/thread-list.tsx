@@ -11,6 +11,7 @@ function pageHref(query: ThreadQuery, page: number) {
   const params = new URLSearchParams();
   if (query.q) params.set("q", query.q);
   if (query.label) params.set("label", query.label);
+  if (query.unread) params.set("unread", "1");
   if (page > 1) params.set("page", String(page));
   const search = params.toString();
   return `/mail/${query.folder}${search ? `?${search}` : ""}`;
@@ -36,11 +37,37 @@ export async function ThreadList({ query }: { query: ThreadQuery }) {
     // stay mounted across re-renders to receive the result of its own action.
     <SelectionProvider ids={items.map((item) => item.id)}>
       <BulkToolbar folder={query.folder} />
+      <nav
+        aria-label="Filter conversations"
+        className="flex gap-2 border-b border-border px-4 py-2 text-sm"
+      >
+        {[
+          { name: "All", unread: false },
+          { name: "Unread", unread: true },
+        ].map((option) => {
+          const current = Boolean(query.unread) === option.unread;
+          return (
+            <Link
+              key={option.name}
+              // Page 1: the other view has a different number of pages.
+              href={pageHref({ ...query, unread: option.unread }, 1)}
+              aria-current={current ? "true" : undefined}
+              className={`rounded-full px-3 py-1 ${
+                current ? "bg-surface-2 font-semibold" : "text-muted hover:bg-surface-2"
+              }`}
+            >
+              {option.name}
+            </Link>
+          );
+        })}
+      </nav>
       {items.length === 0 && (
         <p className="px-4 py-16 text-center text-muted">
-          {query.q
-            ? `No conversations match “${query.q}”.`
-            : "Nothing here yet."}
+          {query.unread
+            ? "No unread conversations."
+            : query.q
+              ? `No conversations match “${query.q}”.`
+              : "Nothing here yet."}
         </p>
       )}
       <ul aria-label="Conversations">
